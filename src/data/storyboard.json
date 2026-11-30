@@ -1,7 +1,7 @@
 {
   "video": {
-    "title": "Hybrid Work Policy Update",
-    "duration": 51.0,
+    "title": "Simplified Leave Policy",
+    "duration": 45.9,
     "fps": 30,
     "width": 1920,
     "height": 1080
@@ -22,77 +22,77 @@
     {
       "id": 1,
       "type": "hero_hook",
-      "durationInSeconds": 8.3,
-      "badge": "HYBRID WORK UPDATE",
-      "headline": "New Hybrid & Work-From-Home Policy",
-      "tagline": "Flexible work arrangements for a stronger team",
-      "icon": "home",
-      "narration": "We're updating our Hybrid and Work-From-Home policy to give you more flexibility and stronger in-person collaboration.",
+      "durationInSeconds": 10.4,
+      "badge": "LEAVE POLICY UPDATE",
+      "headline": "Simplify Your Time Off",
+      "tagline": "Streamlined Leave Policy for a Better Work-Life Balance",
+      "icon": "calendar-check",
+      "narration": "Starting January 1, 2026, we're rolling out a simplified Leave Policy to make planning time off faster and clearer for everyone.",
       "captions": []
     },
     {
       "id": 2,
       "type": "split_compare",
-      "durationInSeconds": 13.2,
-      "headline": "Weekly Split for Hybrid Work",
+      "durationInSeconds": 12.8,
+      "headline": "Compare Your Two Leave Tracks",
       "left": {
-        "label": "Core Office Days",
-        "stat": "3 Days Weekly",
-        "subtext": "Tuesday through Thursday in office",
-        "icon": "briefcase",
+        "label": "Planned Leave",
+        "stat": "3 Days Notice",
+        "subtext": "Submit 3 days in advance",
+        "icon": "send",
         "accent": "#2563EB"
       },
       "right": {
-        "label": "Flexible WFH Days",
-        "stat": "2 WFH Days",
-        "subtext": "Mondays and Fridays, remote-friendly",
-        "icon": "laptop",
+        "label": "Sick Leave",
+        "stat": "Same-Day Ping",
+        "subtext": "No prior notice needed",
+        "icon": "heart-pulse",
         "accent": "#10B981"
       },
-      "narration": "Our new policy offers a weekly split between core office days and flexible WFH days. You'll have 3 days in the office and 2 days to work from home.",
+      "narration": "Plan vacations with three days of advance notice, or send a same-day ping for sick leave. Both tracks keep team coverage smooth without adding stress.",
       "captions": []
     },
     {
       "id": 3,
       "type": "step_flow",
-      "durationInSeconds": 11.8,
-      "headline": "Schedule and Log Your Work Week",
+      "durationInSeconds": 10.8,
+      "headline": "Follow the 3-Step Process",
       "steps": [
         {
           "step": 1,
-          "title": "Select Your Days",
-          "subtext": "Use the Workplace App",
+          "title": "Pick Your Dates",
+          "subtext": "Open the HR Portal",
           "icon": "calendar"
         },
         {
           "step": 2,
-          "title": "Confirm Desk Booking",
-          "subtext": "Show Team Lead Availability",
+          "title": "Get Approval",
+          "subtext": "Manager gets auto alert",
           "icon": "send"
         },
         {
           "step": 3,
-          "title": "Check In",
-          "subtext": "Check In via Slack",
+          "title": "Track Live Balance",
+          "subtext": "Balance updates live anytime",
           "icon": "check-circle"
         }
       ],
-      "narration": "To make the most of your new policy, follow these simple steps. Select your days, confirm your desk booking, and check in with your team.",
+      "narration": "Follow these simple steps: Pick your dates in the HR Portal, your manager receives an instant alert for approval, and your leave balance updates live.",
       "captions": []
     },
     {
       "id": 4,
       "type": "checklist_outro",
-      "durationInSeconds": 17.7,
-      "headline": "Important Reminders for Hybrid Work",
+      "durationInSeconds": 11.9,
+      "headline": "Remember the 3 Key Rules",
       "items": [
-        "Use Company VPN and Laptops",
-        "Request Remote Exception or Travel Setup",
-        "Adhere to Core Collaboration Hours"
+        "Carry forward 10 unused leaves",
+        "Check live leave balance on the HR Portal anytime",
+        "Reach out to People Ops for questions or concerns"
       ],
-      "cta_text": "Review and follow our policy guidelines",
+      "cta_text": "Start planning your time off today!",
       "icon": "lock",
-      "narration": "Remember to use company resources and follow policy guidelines. If you have any questions, reach out to the workplace ops channel for support. Always stay connected with your team during core collaboration hours.",
+      "narration": "By following these simple rules, you'll be able to plan and manage your time off with ease. Carry forward up to 10 unused leaves into the next year.",
       "captions": []
     }
   ]

@@ -8,7 +8,9 @@
   "dependencies": {
     "@remotion/cli": "4.0.515",
     "@remotion/google-fonts": "4.0.515",
+    "@remotion/lottie": "4.0.515",
     "@remotion/transitions": "^4.0.515",
+    "lottie-web": "5.13.0",
     "lucide-react": "^1.82.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",

@@ -138,6 +138,15 @@ const InfographicVideo: React.FC<{ data: Storyboard }> = ({ data: compData }) =>
   const hasDashboardUI = scenes.some((s) => s.type === "dashboard_ui");
   const transitionDuration = Math.round(fps * (isExplainer ? 0.5 : 1.5));
 
+  const bgmBaseVolume = isExplainer ? 0.1 : 0.12;
+  const fadeOutStart = Math.max(21, totalFrames - 45);
+  const fadeOutEnd = Math.max(fadeOutStart + 1, totalFrames);
+
+  const globalProgressPct = interpolate(frame, [0, Math.max(1, totalFrames - 1)], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
   const globalScale =
     hasDashboardUI || isExplainer
       ? 1.0
@@ -152,7 +161,18 @@ const InfographicVideo: React.FC<{ data: Storyboard }> = ({ data: compData }) =>
     >
       <Background style={style} isExplainer={isExplainer} />
 
-      <Audio src={staticFile("bgm.mp3")} volume={0.12} loop />
+      <Audio
+        src={staticFile("bgm.mp3")}
+        volume={(f) =>
+          interpolate(
+            f,
+            [0, 20, fadeOutStart, fadeOutEnd],
+            [0, bgmBaseVolume, bgmBaseVolume, 0],
+            { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+          )
+        }
+        loop
+      />
 
       <TransitionSeries>
         {scenes.flatMap((scene, index) => {
@@ -477,6 +497,32 @@ const InfographicVideo: React.FC<{ data: Storyboard }> = ({ data: compData }) =>
           }}
         >
           {style.companyWatermark}
+        </div>
+      )}
+
+      {isExplainer && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 8,
+            backgroundColor: "rgba(15, 23, 42, 0.08)",
+            zIndex: 1001,
+          }}
+        >
+          <div
+            style={{
+              width: `${globalProgressPct}%`,
+              height: "100%",
+              background: `linear-gradient(90deg, ${style.primaryColor || "#2563EB"}, ${
+                style.secondaryColor || "#0EA5E9"
+              }, ${style.accentColor || "#10B981"})`,
+              borderTopRightRadius: 999,
+              borderBottomRightRadius: 999,
+            }}
+          />
         </div>
       )}
 
