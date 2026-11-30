@@ -43,17 +43,49 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 REMOTION_COMPOSITION_ID = os.getenv("REMOTION_COMPOSITION_ID", "AI-Infographic")
 
 from google import genai
+from google.genai import types as genai_types
+
 GEMINI_CLIENT: Optional[genai.Client] = None
 if GEMINI_API_KEY:
     GEMINI_CLIENT = genai.Client(api_key=GEMINI_API_KEY)
 
 PREFERRED_MODELS = [
-    "gemini-2.5-flash",
+    "gemini-3.8-flash",
     "gemini-flash-latest",
     "gemini-flash-lite-latest",
-    "gemini-2.5-pro",
 ]
-GEMINI_MODEL: str = "gemini-2.5-flash"
+GEMINI_MODEL: str = "gemini-3.8-flash"
+
+# ── Track A (Explainer Pipeline) Gemini Hook ──────────────────
+try:
+    from explainer_pipeline import generate_explainer_json
+except ImportError:
+    from backend.explainer_pipeline import generate_explainer_json
+
+
+def _call_gemini_json(prompt: str) -> str:
+    """Sync Gemini JSON caller passed as llm_fn into Track A explainer_pipeline."""
+    if not GEMINI_CLIENT:
+        raise RuntimeError("GEMINI_API_KEY missing in backend/.env")
+
+    models_to_try = list(dict.fromkeys([GEMINI_MODEL] + PREFERRED_MODELS))
+    last_err = None
+    for model_name in models_to_try:
+        try:
+            resp = GEMINI_CLIENT.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=genai_types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.2,
+                ),
+            )
+            if resp and resp.text:
+                return resp.text.strip()
+        except Exception as e:
+            last_err = e
+            print(f"[WARNING] Gemini JSON call failed on {model_name}: {e}")
+    raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 # ── FAISS Vector Store Setup ──────────────────────────────────
 EMBEDDING_DIM = 768
@@ -1746,6 +1778,11 @@ class ExplainerRequestModel(BaseModel):
     topic: str
     initial_prompt: Optional[str] = None
 
+class PolicyEmailRequestModel(BaseModel):
+    raw_email_text: str
+    render: bool = False
+    quality: str = "high"
+
 @app.get("/blueprints")
 async def list_predetermined_blueprints():
     """Returns available predetermined DeptCast blueprints."""
@@ -1762,6 +1799,24 @@ async def list_predetermined_blueprints():
             for k, v in PREDETERMINED_BLUEPRINTS.items()
         ],
     }
+
+@app.post("/generate-policy-explainer")
+async def generate_policy_explainer(payload: PolicyEmailRequestModel):
+    """Track A (Gemini) -> Validated 4-Scene JSON -> Optional Track B Render."""
+    try:
+        explainer_json = await asyncio.to_thread(
+            generate_explainer_json,
+            payload.raw_email_text,
+            _call_gemini_json,
+        )
+        if payload.render:
+            render_res = await approve_storyboard(
+                explainer_json, quality=payload.quality, render=True
+            )
+            return {"storyboard": explainer_json, "render": render_res}
+        return {"storyboard": explainer_json}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Policy explainer error: {e}")
 
 @app.post("/generate-explainer")
 async def generate_explainer(payload: ExplainerRequestModel):
@@ -2147,7 +2202,7 @@ async def fetch_broll(query: str):
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(
-                "https://api.pexels.com/videos/search",
+                "[https://api.pexels.com/videos/search](https://api.pexels.com/videos/search)",
                 headers={"Authorization": pexels_key},
                 params={"query": query, "per_page": 5, "orientation": "landscape"}
             )
@@ -2221,7 +2276,29 @@ if __name__ == "__main__":
     should_render = "--render" in sys.argv
     quality = "fast" if "--fast" in sys.argv else "high"
 
-    if "--json" in sys.argv:
+    if "--email" in sys.argv:
+        idx = sys.argv.index("--email")
+        if idx + 1 >= len(sys.argv):
+            raise SystemExit("Usage: python backend/main.py --email <path/to/email.txt> [--render] [--fast]")
+        email_path = sys.argv[idx + 1]
+        with open(email_path, "r", encoding="utf-8") as ef:
+            raw_email = ef.read()
+
+        print("[TRACK A - GEMINI] Converting raw HR email -> 4-Scene JSON...")
+        payload = generate_explainer_json(raw_email, llm_fn=_call_gemini_json)
+
+        out_json = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "src", "data", "explainer_generated.json")
+        )
+        os.makedirs(os.path.dirname(out_json), exist_ok=True)
+        with open(out_json, "w", encoding="utf-8") as of:
+            json.dump(payload, of, indent=2)
+        print(f"[TRACK A - SAVED] {out_json}")
+
+        print(f"[TRACK B] Generating TTS & Storyboard (render={should_render}, quality={quality})...")
+        res = asyncio.run(approve_storyboard(payload, quality=quality, render=should_render))
+        print(f"[SUCCESS] {res}")
+    elif "--json" in sys.argv:
         idx = sys.argv.index("--json")
         if idx + 1 >= len(sys.argv):
             raise SystemExit("Usage: python backend/main.py --json <path/to/storyboard.json> [--render] [--fast]")
